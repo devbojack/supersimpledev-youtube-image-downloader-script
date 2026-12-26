@@ -44,20 +44,7 @@ git clone https://github.com/devbojack/supersimpledev-youtube-image-downloader-s
 cd supersimpledev-youtube-image-downloader-script
 ```
 
-
-## 2. Configure the downloader
-
-Open `download-script.py` in a text editor or code editor. Find the configuration section near the top:
-
-```python
-BASE_URL = "https://supersimple.dev/exercises/youtube/thumbnails/thumbnail-{}.webp"
-START_NUMBER = 1
-END_NUMBER = 12
-OUTPUT_DIR = Path("thumbnails")
-```
-
-
-## 3. Run the downloader
+## 2. Run the downloader
 
 Open a terminal in the project folder.
 
@@ -81,12 +68,12 @@ python3 download-script.py
 
 The script will start requesting each image in the configured range and print the result in your terminal.
 
-## 4. Find your downloaded images
+## 3. Find your downloaded images
 
 When the script finishes, open the `thumbanails` folder. Your project will look similar to this:
 
 ```text
-webp-tutorial-downloader/
+supersimpledev-youtube-image-downloader-script/
 ├── download-script.py
 └── thumbnails/
     ├── image_1.webp
@@ -94,7 +81,7 @@ webp-tutorial-downloader/
     └── image_3.webp
 ```
 
-The downloaded image files are stored on your computer. They are not automatically uploaded to GitHub.
+The downloaded image files are stored on your computer.
 
 ## Troubleshooting
 
