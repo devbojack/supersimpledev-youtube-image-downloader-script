@@ -6,75 +6,138 @@ from urllib.request import Request, urlopen
 """
     Download a numbered series of WebP images for 
     supersimple youtube exercise tutorial.
+
+    Download:
+    1. Video thumbnails - .webp
+    2. Channel profile pictures - .jpeg
 """
 
-BASE_URL = "https://supersimple.dev/exercises/youtube/thumbnails/thumbnail-{}.webp"
+# IMAGE URLS
+THUMBNAIL_BASE_URL = (
+    "https://supersimple.dev/exercises/youtube/thumbnails/thumbnail-{}.webp"
+)
+
+CHANNEL_PROFILE_BASE_URL = (
+    "https://supersimple.dev/exercises/youtube/channel-profile-pics/channel-{}.jpeg"
+)
+
+# Download range
 START_NUMBER = 1
 END_NUMBER = 12
-OUTPUT_DIR = Path("thumbnails")
+
+# Output dirs
+THUMBNAIL_OUTPUT_DIR = Path("thumbnails")
+CHANNEL_PROFILE_OUTPUT_DIR = Path("channel-profile-pics")
 
 
-def download_image(number: int) -> bool:
+def download_image(url: str, destination: Path) -> bool:
     """
-        Downloads one image.
-        Return True on success, otherwise False.
+        Downloads an image from a URL and save it to the destination
     """
-    url = BASE_URL.format(number)
-    destination = OUTPUT_DIR / f"thumbnail_{number}.webp"
 
     request = Request(
         url,
-        headers={"User-Agent": "Tutorial-WebP-Downloader/1.0"},
+        headers={"User-Agent": "SuperSimpleDev-Downloader/1.0"},
     )
 
     try:
         with urlopen(request, timeout=50) as response:
+
             content_type = response.headers.get("Content-Type", "").lower()
+
+            if not content_type.startswith("image/"):
+                print(f"Skipped: Not an img - {url}")
+                return False
+
             data = response.read()
 
-        # This avoids saving an HTML error page with a .webp extension.
-        if "image/" not in content_type:
-            print(f"Skipped {number}: response was not identified as an image.")
-            return False
-
         if not data:
-            print(f"Skipped {number}: the response was empty.")
+            print(f"Skipped Empty response - {url}")
             return False
 
+        destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
-        print(f"Downloaded {number}: {destination}")
-        return True
 
+        print(f"Downloaded: {destination}")
+        return True
     except HTTPError as error:
-        print(f"Skipped {number}: HTTP {error.code}")
+        print(f"HTTP Error {error.code}: {url}")
+
     except (URLError, TimeoutError, OSError) as error:
-        print(f"Failed {number}: {error}")
+        print(f"Fialed: {error}")
 
     return False
 
+def get_image_details(number: int, is_thumbnail: bool) -> tuple[str,Path]:
+    """
+        Determine image URL and destination based on image type
+    """
 
-def main() -> None:
+    if is_thumbnail:
+        url = THUMBNAIL_BASE_URL.format(number)
+        destination = THUMBNAIL_OUTPUT_DIR / f"thumbnail_{number}.webp"
+    else:
+        url = CHANNEL_PROFILE_BASE_URL.format(number)
+        destination = CHANNEL_PROFILE_OUTPUT_DIR / f"channel_{number}.jpeg"
+
+    return url, destination
+
+
+def download_category(is_thumbnail: bool) -> dict:
+    """
+        Download all images in a category
+    """
+    category = "Thumbnails" if is_thumbnail else "Channel Profiles"
+
+    print(f"\nDownload {category}...")
+    print("-" * 45)
+
+    results = {
+        "successful":0,
+        "failed":0,
+    }
+
+    for number in range(START_NUMBER, END_NUMBER + 1):
+        url, destination = get_image_details(number, is_thumbnail)
+
+        if download_image(url, destination):
+            results["successful"] += 1
+        else:
+            results["failed"] += 1
+
+    return results
+
+
+def main():
     if START_NUMBER > END_NUMBER:
         raise ValueError("START_NUMBER must be less than or equal to END_NUMBER.")
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    thumbnail_results = download_category(is_thumbnail=True)
+    profile_results = download_category(is_thumbnail=False)
 
-    successful = 0
-    failed = 0
+    print("\n" + "=" * 45)
+    print("DOWNLOAD SUMMARY")
+    print("=" * 45)
 
-    total = END_NUMBER - START_NUMBER + 1
-    print(f"Starting download of {total} image(s)...")
+    print("\nThumbnails:")
+    print(f"Successful: {thumbnail_results["successful"]}")
+    print(f"Failed: {thumbnail_results["failed"]}")
 
-    for number in range(START_NUMBER, END_NUMBER + 1):
-        if download_image(number):
-            successful += 1
-        else:
-            failed += 1
+    print("\nChannel Profiles:")
+    print(f"Successful: {profile_results["successful"]}")
+    print(f"Failed: {profile_results["failed"]}")
 
-    print("\nDownload finished.")
+    successful = (
+        thumbnail_results["successful"] + profile_results["successful"]
+    )
+
+    failed = (
+        thumbnail_results["failed"] + profile_results["failed"]
+    )
+    print("\nOverall:")
     print(f"Successful: {successful}")
-    print(f"Skipped/failed: {failed}")
-    print(f"Output folder: {OUTPUT_DIR.resolve()}")
+    print(f"Failed: {failed}")
+    print(f"Total: {successful + failed}")
 
 
 if __name__ == "__main__":
