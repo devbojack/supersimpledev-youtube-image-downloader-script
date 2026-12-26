@@ -1,32 +1,44 @@
-# supersimpledev YouTube WebP Images Downloader
+# SuperSimpleDev YouTube Image Downloader
+
 [![Watch Video](https://i.ytimg.com/vi/G3e-cpL7ofc/hq720.jpg?sqp=-oaymwErCNAFEJQDSFryq4qpAx0IARUAAIhCGAHYAQHiAQoIGBACGAY4AUABuALzGA==&rs=AOn4CLCgdEgE8lHygiLUI-5MOsnIdi0GbA)](https://www.youtube.com/watch?v=G3e-cpL7ofc)
 
-A beginner-friendly Python script that downloads a numbered sequence of WebP images used in supersimpledev YouTube exercise tutorial. 
-It saves the images locally so learners can follow the tutorial without downloading each image manually.
+A beginner-friendly Python script that downloads numbered images used in the SuperSimpleDev YouTube HTML and CSS tutorial.
 
-**No third-party Python packages are required.** 
-The script uses Python's built-in `urllib` library, so you do not need to install `requests`.
+The downloader currently supports two image categories:
+
+- **Video thumbnails** (`.webp`)
+- **Channel profile pictures** (`.jpeg`)
+
+It automatically creates the necessary directories and saves downloaded images locally, allowing learners to follow the tutorial without manually downloading each image.
+
+**No third-party Python packages are required.** The script uses Python's built-in `urllib` and `pathlib` libraries.
 
 ## Features
 
 - Downloads numbered image sequences automatically.
-- Saves images into a `thumbnails` folder.
-- Creates the output folder automatically.
-- Lets you configure the image URL pattern and download range.
-- Reports successful, missing, and failed downloads.
-- Handles common HTTP and network errors.
+- Supports multiple image categories.
+- Downloads video thumbnails in WebP format.
+- Downloads channel profile pictures in JPEG format.
+- Saves each category in its own directory.
+- Automatically creates output directories.
+- Allows configuration of image URL patterns and download ranges.
+- Uses a reusable download function that accepts a URL and destination path.
+- Validates server responses before saving images.
+- Reports successful and failed downloads separately for each category.
+- Handles common HTTP, timeout, and network errors.
+- Uses Python's standard library without external dependencies.
 
 ## Requirements
 
-- Python 3.8 or newer
-- An internet connection
-- Permission to download the tutorial images
+- Python 3.8 or newer.
+- An active internet connection.
+- Permission to download the tutorial images.
 
-You do not need to run `pip install requests` or install any other Python package.
+No additional packages need to be installed.
 
 ## 1. Download this project
 
-You can get the project in either of these ways.
+You can obtain the project in either of the following ways.
 
 ### Option A: Download as a ZIP file
 
@@ -67,24 +79,41 @@ python download-script.py
 python3 download-script.py
 ```
 
-The script will start requesting each image in the configured range and print the result in your terminal.
+The script will:
+
+1. Start downloading the configured thumbnails.
+2. Download the corresponding channel profile pictures.
+3. Create the output directories automatically if they do not already exist.
+4. Display the download status in the terminal.
+5. Generate a summary showing successful and failed downloads.
+
 
 ## 3. Find your downloaded images
 
-When the script finishes, open the `thumbanails` folder. Your project will look similar to this:
+After execution, your project directory will look similar to this:
 
 ```text
 supersimpledev-youtube-image-downloader-script/
+│
 ├── download-script.py
-└── thumbnails/
-    ├── image_1.webp
-    ├── image_2.webp
-    └── image_3.webp
+├── README.md
+│
+├── thumbnails/
+│   ├── thumbnail_1.webp
+│   ├── thumbnail_2.webp
+│   ├── thumbnail_3.webp
+│   └── ...
+│
+└── channel-profile-pics/
+    ├── channel_1.jpeg
+    ├── channel_2.jpeg
+    ├── channel_3.jpeg
+    └── ...
 ```
 
 The downloaded image files are stored on your computer.
 
-## Troubleshooting
+## 4. Troubleshooting
 
 ### `python` or `py` is not recognized
 
